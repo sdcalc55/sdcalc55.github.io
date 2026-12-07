@@ -2,15 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculate} from '../lib/calculator.ts';
 import {DEFAULT_TARIFFS,validateTariffs} from '../lib/tariffs.ts';
-test('Все исходные диапазоны сохранены в редактируемых тарифах',()=>{
+test('Все исходные диапазоны и граничные значения тарифов рассчитываются корректно',()=>{
  validateTariffs(DEFAULT_TARIFFS);
  for(const operation of ['sale','purchase']) for(const category of ['apartment','country','garage','commercial','land']){
- if(operation==='sale'&&category==='land')continue;
- for(const price of [0.01,100000,499999,499999.5,500000,999999,999999.5,999999.99,1000000,2000000,9000000]) {
-  const actual=calculate(operation,category,price,3000000,DEFAULT_TARIFFS);
-  assert.equal(actual.status,'ok');
-  if(operation==='purchase'||!['apartment','country'].includes(category)) assert.deepEqual(actual,calculate(operation,category,price,3000000));
- }
+  if(operation==='sale'&&category==='land')continue;
+  const rules=DEFAULT_TARIFFS.rules.filter(r=>r.operation===operation&&r.category===category);
+  const prices=new Set([0.01,100000,499999,499999.5,500000,999999,999999.5,999999.99,1000000,2000000,9000000]);
+  for(const rule of rules){
+   prices.add(rule.from);
+   if(rule.to!==null){prices.add(rule.to);prices.add(rule.to+0.01);}
+  }
+  for(const price of prices){
+   const rule=rules.find(r=>price>=r.from&&(r.to===null||price<=r.to));
+   const actual=calculate(operation,category,price,category==='land'?3000000:null,DEFAULT_TARIFFS);
+   if(!rule){assert.equal(actual.status,'undefined');continue;}
+   assert.equal(actual.status,'ok');
+   if(actual.status!=='ok')continue;
+   const base=category==='land'?price+3000000:price;
+   const calculated=rule.fixed+base*rule.percent/100;
+   assert.equal(actual.fixed,rule.fixed);
+   assert.equal(actual.rate,rule.percent/100);
+   assert.equal(actual.base,base);
+   assert.equal(actual.total,Math.round(Math.max(rule.minimum,calculated)+Number.EPSILON*calculated));
+   assert.equal(actual.minimumApplied,rule.minimum>calculated);
+  }
  }
 });
 test('Изменение фиксированной части, процента и минимума используется в результате',()=>{
