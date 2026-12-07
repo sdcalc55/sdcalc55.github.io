@@ -15,6 +15,7 @@ test('Все исходные диапазоны и граничные знач�
   for(const price of prices){
    const rule=rules.find(r=>price>=r.from&&(r.to===null||price<=r.to));
    const actual=calculate(operation,category,price,category==='land'?3000000:null,DEFAULT_TARIFFS);
+   if(price<=0 || price>999999999){assert.equal(actual.status,'invalid');continue;}
    if(!rule){assert.equal(actual.status,'undefined');continue;}
    assert.equal(actual.status,'ok');
    if(actual.status!=='ok')continue;
