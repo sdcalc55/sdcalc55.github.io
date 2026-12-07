@@ -296,6 +296,7 @@ export function CommissionCalculator({ operation, tariffs }: { operation: Operat
                       <div className="border-t border-[#26364A]/10" />
                       <Row label="Фиксированная часть" value={money(result.fixed)} />
                       {result.rate > 0 && <><Row label="Процентная часть" value={`${numberFormat.format(result.rate * 100)} % × ${money(result.base)}`} /><Row label="Сумма процентной части" value={money(result.percent)} /></>}
+                      {result.minimumApplied && <div data-testid="minimum-commission" className="flex items-start justify-between gap-5 font-semibold text-[#A94442]"><dt>Применена минимальная комиссия:</dt><dd className="max-w-[65%] text-right tabular-nums">{money(result.total)}</dd></div>}
                     </dl>
                     <details className="mt-3 border-t border-[#26364A]/10 pt-3 text-xs leading-relaxed text-[#6E7886] dark:text-[#AAB6C5]">
                       <summary className="cursor-pointer font-semibold">Подробности расчёта</summary>
