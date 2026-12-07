@@ -3,8 +3,8 @@ export type TariffRule = { operation: Operation; category: Category; from: numbe
 export type TariffSnapshot = { rules: TariffRule[]; updatedAt: string | null; version: number };
 const row = (operation: Operation, category: Category, from: number, to: number | null, fixed: number, percent = 0, minimum = 0): TariffRule => ({ operation, category, from, to, fixed, percent, minimum });
 export const DEFAULT_TARIFFS: TariffSnapshot = { updatedAt: null, version: 0, rules: [
- row('sale','apartment',0,999999.99,60000), row('sale','apartment',1000000,null,50000,1.5),
- row('sale','country',0,499999,55000), row('sale','country',500000,999999,70000), row('sale','country',1000000,null,55000,1.5),
+ row('sale','apartment',0,null,40000,2,80000),
+ row('sale','country',0,null,40000,2,80000),
  row('sale','garage',0,499999,30000), row('sale','garage',500000,null,30000,1.5), row('sale','commercial',0,null,59000,2.5),
  row('purchase','apartment',0,999999.99,34000), row('purchase','apartment',1000000,null,24000,1),
  row('purchase','country',0,499999,40000), row('purchase','country',500000,999999,50000), row('purchase','country',1000000,null,35000,1,60000),

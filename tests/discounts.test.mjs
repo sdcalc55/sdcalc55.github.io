@@ -30,15 +30,24 @@ test('Встречная сделка: обе скидки уменьшают т
     total:66230, saving:7770, currentSaving:2220, previousSaving:5550, capped: false,
   });
 });
-test('Родство указано в примечаниях только пяти разрешённых скидок', () => {
-  assert.equal(discounts.length,10);
-  assert.equal(new Set(discounts.map(d=>d.id)).size,10);
-  assert(discounts.every(d=>d.note && !('kinship' in d)));
-  const excluded = ['veteran','svo','pensioner','disability','large-family'];
-  const text = 'Степень родства при предоставлении скидки: мать, отец, сын, дочь, муж, жена, родители мужа/жены.';
-  for (const discount of discounts) assert.equal(discount.note.includes(text), !excluded.includes(discount.id));
-  assert.deepEqual(discounts.find(d=>d.id==='certificate').operations,['purchase']);
-  assert.deepEqual(discounts.find(d=>d.id==='new-build').operations,['sale']);
+test('Скидки соответствуют обновлённой таблице', () => {
+  assert.equal(discounts.length, 8);
+  assert.equal(new Set(discounts.map(d => d.id)).size, 8);
+  assert.deepEqual(discounts.map(d => [d.id, d.percent]), [
+    ['veteran', 3], ['svo', 3], ['pensioner', 3], ['disability', 3],
+    ['large-family', 3], ['repeat-3', 3], ['repeat-5', 5], ['certificate', 10],
+  ]);
+  const relationship = 'мать, отец, сын, дочь, муж, жена, родители мужа/жены';
+  for (const id of ['repeat-3', 'repeat-5']) {
+    assert(discounts.find(d => d.id === id).note.includes(relationship));
+    assert(discounts.find(d => d.id === id).note.includes('в течение года'));
+    assert(discounts.find(d => d.id === id).note.includes('в одном городе'));
+  }
+  assert(discounts.find(d => d.id === 'repeat-5').note.includes('братьям, сёстрам, тётям, дядям, бабушкам, дедушкам и племянникам'));
+  const certificate = discounts.find(d => d.id === 'certificate');
+  assert.deepEqual(certificate.operations, ['purchase']);
+  assert(certificate.note.includes('Скидки не суммируются с другими скидками'));
+  assert(!discounts.some(d => ['paired', 'new-build'].includes(d.id)));
 });
 
 

@@ -17,3 +17,16 @@ test('Изменение фиксированной части, процента
 test('Повреждённые условия, перекрытия и отсутствующие категории отклоняются',()=>{
  for(const mutate of [v=>v.rules[0].fixed=-1,v=>v.rules[0].percent=101,v=>v.rules[0].fixed=NaN,v=>v.rules[0].to=2000000,v=>v.rules=v.rules.filter(r=>r.category!=='commercial'),v=>v.version=-1]){const v=structuredClone(DEFAULT_TARIFFS);mutate(v);assert.throws(()=>validateTariffs(v));}
 });
+
+test('Продажа квартир и загородной недвижимости: 40 000 ₽ + 2%, минимум 80 000 ₽',()=>{
+ for(const category of ['apartment','country']){
+  const low=calculate('sale',category,1000000,null,DEFAULT_TARIFFS);
+  assert.equal(low.fixed,40000);
+  assert.equal(low.rate,0.02);
+  assert.equal(low.total,80000);
+  const aboveMinimum=calculate('sale',category,3000000,null,DEFAULT_TARIFFS);
+  assert.equal(aboveMinimum.total,100000);
+  const high=calculate('sale',category,10000000,null,DEFAULT_TARIFFS);
+  assert.equal(high.total,240000);
+ }
+});
